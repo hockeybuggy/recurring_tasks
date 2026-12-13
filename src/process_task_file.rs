@@ -1,5 +1,6 @@
 use std::fs;
 use std::path::Path;
+use std::str::FromStr;
 
 use chrono_tz::Tz;
 use toml::Value as Toml;
@@ -7,7 +8,8 @@ use toml::Value as Toml;
 use crate::Task;
 
 pub fn parse_toml_file(source_path: &Path) -> Result<(chrono_tz::Tz, Vec<Task>), String> {
-    let contents = fs::read_to_string(source_path).expect("Unable to read the source file");
+    let contents = fs::read_to_string(source_path)
+        .map_err(|error| format!("Could not read `{}`: {}", source_path.display(), error))?;
     let parsed: Toml = match toml::from_str(&contents) {
         Ok(toml) => toml,
         Err(error) => return Err(format!("Could not parse toml: {}", error)),
@@ -74,7 +76,12 @@ pub fn parse_toml_file(source_path: &Path) -> Result<(chrono_tz::Tz, Vec<Task>),
                 ));
             }
             let cron_expression = maybe_cron_expression_str.unwrap().to_string();
-            // TODO maybe validate that this is a valid cron string
+            if let Err(error) = cron::Schedule::from_str(&cron_expression) {
+                return Err(format!(
+                    "Task `{}.{}` has an invalid `cron_expression`: {}",
+                    top_level_table_name, task_table_name, error
+                ));
+            }
 
             tasks.push(Task {
                 task_name,
@@ -332,5 +339,23 @@ cron_expression = 1
         let expected_err =
             "Task `tasks.some_task` has a `cron_expression` field that is not a string.";
         assert_eq!(err, expected_err);
+    }
+
+    #[test]
+    fn test_parse_toml_file_task_with_an_invalid_cron_expression() {
+        let source_path = write_to_tempfile(
+            "task_with_invalid_cron_expression.toml",
+            "
+timezone = 'America/Toronto'
+
+[tasks.some_task]
+name = 'Some task'
+cron_expression = '0 30 9 * * 0 *'
+",
+        );
+
+        let err = parse_toml_file(&source_path).unwrap_err();
+
+        assert!(err.starts_with("Task `tasks.some_task` has an invalid `cron_expression`: "));
     }
 }
