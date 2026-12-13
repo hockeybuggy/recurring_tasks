@@ -8,11 +8,15 @@ mod tasks;
 
 use crate::tasks::Task;
 
-pub fn run_from_task_file(source_path: &std::path::Path) -> (String, String) {
-    let (timezone, tasks) = crate::process_task_file::parse_toml_file(source_path).unwrap();
+pub fn run_from_task_file(source_path: &std::path::Path) -> Result<(String, String), String> {
+    let (timezone, tasks) = crate::process_task_file::parse_toml_file(source_path)?;
 
     let now: DateTime<Utc> = Utc::now();
-    tasks_for_day(&tasks, timezone, now.with_timezone(&timezone).date_naive())
+    Ok(tasks_for_day(
+        &tasks,
+        timezone,
+        now.with_timezone(&timezone).date_naive(),
+    ))
 }
 
 fn tasks_for_day(tasks: &[Task], timezone: chrono_tz::Tz, date: NaiveDate) -> (String, String) {

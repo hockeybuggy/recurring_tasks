@@ -1,6 +1,7 @@
 use std::fs::File;
 use std::io::prelude::*;
 use std::path::Path;
+use std::process;
 
 extern crate clap;
 use clap::{Arg, Command};
@@ -31,7 +32,13 @@ fn main() {
     let source_path = Path::new(matches.get_one::<String>("tasks").unwrap());
     println!("\nUsing input file: {}\n", source_path.to_str().unwrap());
 
-    let (subject, body) = run_from_task_file(source_path);
+    let (subject, body) = match run_from_task_file(source_path) {
+        Ok(output) => output,
+        Err(error) => {
+            eprintln!("Error: {}", error);
+            process::exit(1);
+        }
+    };
 
     let mut subject_file = File::create("subject.txt").unwrap();
     println!("Using output subject file: subject.txt");
