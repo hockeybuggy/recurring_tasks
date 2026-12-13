@@ -67,15 +67,15 @@ mod tasks_tests {
     }
 
     #[test]
-    fn test_includes_task_that_does_not_occur_in_the_next_hour() {
+    fn test_excludes_task_that_does_not_run_on_this_weekday() {
         let hour = chrono::Duration::hours(1);
-        let every_day_at_ten = "0 0 16 * * 1-5 *".to_owned();
+        let weekdays_at_four = "0 0 16 * * MON-FRI *".to_owned();
         let tasks = vec![Task {
-            cron_expression: every_day_at_ten,
+            cron_expression: weekdays_at_four,
             task_name: "Get new light jacket".to_owned(),
         }];
         let the_perfect_date_afternoon = chrono_tz::America::Toronto
-            .with_ymd_and_hms(2020, 4, 25, 16, 21, 00)
+            .with_ymd_and_hms(2020, 4, 25, 15, 30, 00)
             .unwrap();
 
         let upcoming =

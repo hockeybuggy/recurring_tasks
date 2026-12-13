@@ -1,5 +1,3 @@
-extern crate chrono;
-extern crate cron;
 use chrono::{DateTime, NaiveDate, TimeZone, Utc};
 
 mod format_output;
