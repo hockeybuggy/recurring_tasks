@@ -2,7 +2,6 @@ use std::fs::File;
 use std::io::prelude::*;
 use std::path::Path;
 
-extern crate clap;
 use clap::{Arg, Command};
 
 use pulldown_cmark::{Options, Parser, html};
@@ -15,8 +14,8 @@ This project outputs a task list given a schedule.
 
 fn main() {
     let matches = Command::new("Recurring tasks")
-        .version("0.1.0")
-        .author("Douglas Anderson <hockeybuggy@gmail.com>")
+        .version(env!("CARGO_PKG_VERSION"))
+        .author(env!("CARGO_PKG_AUTHORS"))
         .about(ABOUT_BLERB)
         .arg(
             Arg::new("tasks")

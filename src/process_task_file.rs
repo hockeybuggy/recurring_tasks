@@ -96,7 +96,8 @@ mod process_task_file_tests {
     use crate::tasks::Task;
 
     fn write_to_tempfile(file_name: &str, file_contents: &str) -> PathBuf {
-        let dir = env::temp_dir();
+        let dir = env::temp_dir().join(format!("recurring_tasks_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
         let source_path = dir.join(file_name);
         let mut temp_file = File::create(&source_path).unwrap();
         temp_file.write_all(file_contents.as_bytes()).unwrap();
